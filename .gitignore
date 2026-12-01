@@ -1,0 +1,10 @@
+# notas de trabalho: descrevem o ambiente real, não publicar
+docs/superpowers/
+.superpowers/
+
+# segredos
+.env
+*.env
+*.pass
+*.pem
+*.key

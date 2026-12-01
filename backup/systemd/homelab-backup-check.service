@@ -1,0 +1,10 @@
+[Unit]
+Description=Verificação semanal dos repositórios de backup
+Wants=network-online.target
+After=network-online.target homelab-backup.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=6h
+Environment=XDG_CACHE_HOME=/var/cache
+ExecStart=/usr/local/sbin/homelab-backup check

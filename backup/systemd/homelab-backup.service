@@ -1,0 +1,10 @@
+[Unit]
+Description=Backup do homelab (local + R2)
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=6h
+Environment=XDG_CACHE_HOME=/var/cache
+ExecStart=/usr/local/sbin/homelab-backup run

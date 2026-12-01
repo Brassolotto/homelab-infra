@@ -59,6 +59,7 @@ flowchart TB
     Traefik --> Paperless
     Traefik --> N8N
     Restic -.->|backup diário 3am| Server
+    Restic -.->|cópia criptografada| R2[Cloudflare R2]
 ```
 
 **Dois caminhos de acesso, por desenho:**
@@ -82,7 +83,7 @@ flowchart TB
 | Grafana | Observabilidade e dashboards |
 | Vaultwarden | Gerenciador de senhas self-hosted (compatível com Bitwarden) |
 | Paperless-ngx | Gestão e OCR de documentos |
-| Restic | Backups automatizados e criptografados |
+| Restic + Cloudflare R2 | Backups automatizados e criptografados, local e fora de casa |
 | n8n | Automação de workflows (também usado em projetos de automação à parte) |
 
 ---
@@ -107,7 +108,16 @@ Lição cara de aprender: rodar `chown -R` na pasta de apps inteira quebra servi
 
 ### Backups
 
-Restic rodando via cron diário (3h da manhã), com `sudo -E` para preservar as variáveis de ambiente necessárias (senha do repositório de backup). Backups incrementais e criptografados dos volumes persistentes.
+Restic todo dia às 3h, disparado por um timer do systemd, com cópias criptografadas e independentes em dois lugares: no disco do servidor e no Cloudflare R2.
+
+- Antes da cópia, os bancos são exportados de forma consistente (`pg_dumpall` no Postgres, `VACUUM INTO` nos SQLite do Vaultwarden e do Uptime Kuma).
+- Retenção de 7 diários, 4 semanais e 6 mensais, com `restic check` semanal.
+- Um monitor *push* do Uptime Kuma recebe "ok" só quando todas as etapas dão certo e avisa por Telegram em caso de falha.
+- `backup/restore-test.sh` restaura do R2 e carrega os dumps num Postgres descartável.
+
+Código em [`backup/`](backup/): `sudo bash install.sh install`, depois `sudo homelab-backup run` e `sudo bash install.sh activate`.
+
+**Lição cara:** a versão anterior rodava `sudo -E` pelo cron, o `sudo` recusava, e o script gravava "Backup concluído" sem olhar o código de saída. Foram meses sem backup e com o log dizendo o contrário. Hoje o sucesso é verificado, a falha avisa e a restauração é testada.
 
 ---
 
@@ -116,9 +126,8 @@ Restic rodando via cron diário (3h da manhã), com `sudo -E` para preservar as 
 ```
 homelab-infra/
 ├── README.md
-├── docker-compose.example.yml   # exemplo sanitizado da stack principal
-└── docs/
-    └── architecture.md          # detalhes adicionais de arquitetura
+├── docker-compose-exemplo.yml   # exemplo sanitizado da stack principal
+└── backup/                      # script, instalador, timers e testes do backup
 ```
 
 ---
