@@ -22,12 +22,12 @@ homelab-backup restic r2 restore latest --target "$ALVO" || reprovar "o restic n
 
 echo "2/4 conferindo os arquivos..."
 DUMPS="$ALVO/var/lib/homelab-backup/dumps"
-for f in postgres.sql paperless-db.sql vaultwarden.sqlite3 uptime-kuma.sqlite3; do
+for f in postgres.sql vaultwarden.sqlite3 uptime-kuma.sqlite3; do
   [[ -s "$DUMPS/$f" ]] || reprovar "exportação ausente ou vazia: $f"
 done
 composes=$(find "$ALVO/home" -name docker-compose.yml | wc -l)
 [[ $composes -gt 0 ]] || reprovar "nenhum docker-compose.yml restaurado"
-echo "    4 exportações e $composes arquivos docker-compose.yml"
+echo "    3 exportações e $composes arquivos docker-compose.yml"
 
 echo "3/4 carregando os dumps num Postgres descartável..."
 carregar() { # arquivo bancos-esperados...
@@ -56,7 +56,6 @@ carregar() { # arquivo bancos-esperados...
   [[ $(grep -vcx postgres <<<"$bancos") -gt 0 ]] || reprovar "$arquivo não trouxe nenhum banco"
 }
 carregar postgres.sql n8n evolution typebot twenty
-carregar paperless-db.sql
 
 echo "4/4 conferindo os SQLite..."
 for f in vaultwarden.sqlite3 uptime-kuma.sqlite3; do

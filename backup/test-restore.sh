@@ -12,7 +12,7 @@ echo "homelab-backup $*" >>"$CALLS"
 alvo="${!#}"
 mkdir -p "$alvo/var/lib/homelab-backup/dumps" "$alvo/home/u/apps/n8n"
 echo "services: {}" >"$alvo/home/u/apps/n8n/docker-compose.yml"
-for f in postgres.sql paperless-db.sql vaultwarden.sqlite3 uptime-kuma.sqlite3; do
+for f in postgres.sql vaultwarden.sqlite3 uptime-kuma.sqlite3; do
   [[ "$f" == "${FALTA:-}" ]] || echo dados >"$alvo/var/lib/homelab-backup/dumps/$f"
 done
 EOF
@@ -21,7 +21,7 @@ EOF
 echo "docker $*" >>"$CALLS"
 case "$*" in
   *pg_isready*) exit 0 ;;
-  *datname*) printf '%s\n' ${BANCOS:-postgres n8n evolution typebot twenty paperless} ;;
+  *datname*) printf '%s\n' ${BANCOS:-postgres n8n evolution typebot twenty} ;;
   *"exec -i"*)
     cat >/dev/null
     echo 'ERROR:  role "postgres" already exists' >&2
@@ -62,8 +62,8 @@ test_aprova_restauracao_boa() {
 }
 
 test_reprova_exportacao_ausente() {
-  export FALTA=paperless-db.sql
-  run_script; reprova paperless-db.sql
+  export FALTA=postgres.sql
+  run_script; reprova postgres.sql
   [[ -z "$(ls -A "$T/tmp")" ]] || fail "sobraram arquivos restaurados"
 }
 
@@ -73,7 +73,7 @@ test_reprova_erro_ao_carregar() {
 }
 
 test_reprova_banco_faltando() {
-  export BANCOS="postgres n8n evolution typebot paperless"
+  export BANCOS="postgres n8n evolution typebot"
   run_script; reprova twenty; limpo
 }
 

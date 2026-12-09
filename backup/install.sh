@@ -58,7 +58,7 @@ configurar() {
   gravar AWS_ACCESS_KEY_ID "$chave_id" "$novo"
   gravar AWS_SECRET_ACCESS_KEY "$chave" "$novo"
   gravar AWS_DEFAULT_REGION auto "$novo"
-  gravar PG_DUMPS "postgres:admin paperless-db:" "$novo"
+  gravar PG_DUMPS "postgres:admin" "$novo"
   gravar SQLITE_DBS "vaultwarden:vaultwarden/data/db.sqlite3 uptime-kuma:uptime-kuma/data/kuma.db" "$novo"
   gravar KUMA_PUSH_URL "" "$novo"
   gravar KUMA_CURL_OPTS "" "$novo"
