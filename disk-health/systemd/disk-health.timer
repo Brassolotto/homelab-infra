@@ -1,0 +1,9 @@
+[Unit]
+Description=Leitura diária do SMART do disco
+
+[Timer]
+OnCalendar=*-*-* 08:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

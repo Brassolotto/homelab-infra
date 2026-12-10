@@ -1,0 +1,6 @@
+[Unit]
+Description=Auto-teste curto do disco (SMART)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/disk-health selftest

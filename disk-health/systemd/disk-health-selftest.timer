@@ -1,0 +1,10 @@
+[Unit]
+Description=Auto-teste curto semanal do disco
+
+[Timer]
+# depois da verificação do backup (domingo 04:30), que lê o disco inteiro
+OnCalendar=Sun *-*-* 07:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
